@@ -8,6 +8,7 @@ fmt = argv[5] if len(argv) > 5 else 'png'
 bpy.ops.wm.open_mainfile(filepath=f'{ROOT}/build/shot{shot}.blend')
 gpu()
 sc = bpy.context.scene
+if use_cpu(): sc.cycles.device = 'CPU'; sc.cycles.denoising_use_gpu = False
 sc.cycles.samples = spp
 sc.render.resolution_percentage = pct
 if 'adapt' in argv:

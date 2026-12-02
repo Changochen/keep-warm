@@ -5,12 +5,29 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def gpu():
+    """Metal on Apple Silicon (original setup); falls back to CPU elsewhere (KW_DEVICE=CPU forces it)."""
     prefs = bpy.context.preferences.addons['cycles'].preferences
-    prefs.compute_device_type = 'METAL'
-    prefs.get_devices()
-    for d in prefs.devices:
-        d.use = (d.type == 'METAL')
-    prefs.metalrt = 'ON'
+    want = os.environ.get('KW_DEVICE', 'METAL')
+    try:
+        prefs.compute_device_type = want
+        prefs.get_devices()
+        ok = any(d.type == want for d in prefs.devices)
+    except TypeError:
+        ok = False
+    if want != 'CPU' and ok:
+        for d in prefs.devices:
+            d.use = (d.type == want)
+        if want == 'METAL':
+            prefs.metalrt = 'ON'
+    else:
+        prefs.compute_device_type = 'NONE'
+        sc = bpy.context.scene
+        if sc is not None:
+            sc.cycles.device = 'CPU'
+
+
+def use_cpu():
+    return bpy.context.preferences.addons['cycles'].preferences.compute_device_type == 'NONE'
 
 
 def reset():
@@ -20,12 +37,12 @@ def reset():
 
 def render_setup(sc, W=1920, H=804, spp=32, pct=100):
     sc.render.engine = 'CYCLES'
-    sc.cycles.device = 'GPU'
+    sc.cycles.device = 'CPU' if use_cpu() else 'GPU'
     sc.cycles.samples = spp
     sc.cycles.use_adaptive_sampling = False
     sc.cycles.use_denoising = True
     sc.cycles.denoiser = 'OPENIMAGEDENOISE'
-    sc.cycles.denoising_use_gpu = True
+    sc.cycles.denoising_use_gpu = not use_cpu()
     sc.cycles.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
     sc.cycles.denoising_prefilter = 'ACCURATE'
     sc.cycles.denoising_quality = 'HIGH'

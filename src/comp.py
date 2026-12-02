@@ -2,7 +2,7 @@
 import numpy as np, cv2, OpenEXR, sys, os, math
 import PyOpenColorIO as ocio
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CFG = ocio.Config.CreateFromFile('/Applications/Blender.app/Contents/Resources/5.1/datafiles/colormanagement/config.ocio')
+CFG = ocio.Config.CreateFromFile(os.environ.get('KW_OCIO', '/Applications/Blender.app/Contents/Resources/5.1/datafiles/colormanagement/config.ocio'))
 W, H = 1920, 804
 
 
@@ -31,7 +31,10 @@ def load(p):
         ch = f.channels()
         if 'RGB' in ch: a = ch['RGB'].pixels
         else: a = np.stack([ch[c].pixels for c in 'RGB'], -1)
-    return np.nan_to_num(np.asarray(a, np.float32), nan=0, posinf=50, neginf=0)
+    a = np.nan_to_num(np.asarray(a, np.float32), nan=0, posinf=50, neginf=0)
+    if a.shape[:2] != (H, W):   # reduced-resolution renders are upscaled so the comp runs unchanged
+        a = cv2.resize(a, (W, H), interpolation=cv2.INTER_CUBIC)
+    return a
 
 
 # per shot grade: exposure (stops), saturation, bloom, temperature tint gain
