@@ -36,7 +36,7 @@ def base(shot, hollow=1.0, prints=(), view=(0, 0, 0, 50, 0.5, 800, 520), ice=Tru
     sc.frame_start = 1; sc.frame_end = N
     c.clip = Clip(N, OFF.get(shot, 0))
     env = bpy.data.collections.new('ENV'); sc.collection.children.link(env); c.env = env
-    with bpy.data.libraries.load(ROOT + '/build/chick.blend') as (src, dst):
+    with bpy.data.libraries.load(BUILD + '/chick.blend') as (src, dst):
         dst.collections = ['CHICK']
     cc = dst.collections[0]; sc.collection.children.link(cc); c.cc = cc
     rig = bpy.data.objects['ChickRig']; body = bpy.data.objects['Body']
@@ -816,7 +816,7 @@ def finish(c):
     for o in bpy.data.objects:
         if o.name.startswith(('Ground', 'Ice', 'Crumb', 'Mountains', 'Stars')):
             o.cycles.use_motion_blur = False
-    bpy.ops.wm.save_as_mainfile(filepath=f'{ROOT}/build/shot{c.shot}.blend', compress=True)
+    bpy.ops.wm.save_as_mainfile(filepath=f'{BUILD}/shot{c.shot}.blend', compress=True)
     print('SAVED shot', c.shot, 'frames', c.N)
 
 

@@ -5,7 +5,7 @@ from bl import *
 argv = sys.argv[sys.argv.index('--') + 1:]
 shot, out, spp, pct, fr = argv[0], argv[1], int(argv[2]), int(argv[3]), argv[4]
 fmt = argv[5] if len(argv) > 5 else 'png'
-bpy.ops.wm.open_mainfile(filepath=f'{ROOT}/build/shot{shot}.blend')
+bpy.ops.wm.open_mainfile(filepath=f'{BUILD}/shot{shot}.blend')
 gpu()
 sc = bpy.context.scene
 if use_cpu(): sc.cycles.device = 'CPU'; sc.cycles.denoising_use_gpu = False

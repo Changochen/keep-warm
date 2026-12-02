@@ -8,7 +8,7 @@ view, pose, out = argv[0], argv[1], argv[2]
 spp = int(argv[3]) if len(argv) > 3 else 48
 W = int(argv[4]) if len(argv) > 4 else 900
 H = int(argv[5]) if len(argv) > 5 else 900
-bpy.ops.wm.open_mainfile(filepath=ROOT + '/build/chick.blend')
+bpy.ops.wm.open_mainfile(filepath=BUILD + '/chick.blend')
 gpu()
 sc = bpy.context.scene
 render_setup(sc, W, H, spp)

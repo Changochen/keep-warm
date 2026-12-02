@@ -2,9 +2,10 @@
 import cv2, numpy as np, sys
 sys.path.insert(0, 'src'); import final as F
 from concurrent.futures import ProcessPoolExecutor
+GD = sys.argv[1] if len(sys.argv) > 1 else 'renders/graded'
 def st(i):
     cv2.setNumThreads(1)
-    x = cv2.imread(f'renders/graded/f_{i:04d}.png', -1).astype(np.float32) / 65535
+    x = cv2.imread(f'{GD}/f_{i:04d}.png', -1).astype(np.float32) / 65535
     g = x.mean(-1); med = cv2.medianBlur((g * 255).astype(np.uint8), 5).astype(np.float32) / 255
     d = g - med
     hot = int(((d > 0.45)).sum())

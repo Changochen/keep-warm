@@ -342,6 +342,28 @@ def peep(t, f0=2100, f1=2900, f2=2400, dur=0.13, g=0.5, pan=0.0, vib=0.0, rasp=0
     place(SF['voice'], y * g * 0.13, t, pan)
 
 
+CHAR = os.environ.get('KW_CHAR', 'chick')
+
+
+def mew(t, f0=2100, f1=2900, f2=2400, dur=0.13, g=0.5, pan=0.0, vib=0.0, rasp=0.05):
+    """kitten variant of peep(): same cue and contour, an octave and a half lower, longer, and with a moving
+    formant so it says 'mi-aow' (bright 'i' at the start, darker 'ow' at the end)."""
+    k = 0.37
+    d = float(np.clip(dur * 2.3, 0.20, 0.50))
+    y = tone(d, [(0, f0 * k), (0.30, f1 * k), (1, f2 * k * 0.82)], [(0, 0), (0.10, 1), (0.55, 0.85), (1, 0)],
+             (1, .75, .55, .40, .28, .18, .11, .06), vib * 0.6 + 0.012, 6.5, rasp * 0.5, int(t * 1000))[:, 0]
+    n = len(y); u = np.linspace(0, 1, n)
+    bright = bp(y, 1700, 5200); dark = bp(y, 450, 1500)
+    w = np.clip((u - 0.15) / 0.6, 0, 1)
+    y = 0.55 * y + 1.3 * (bright * (1 - w) + dark * w)
+    y = y / (np.abs(y).max() + 1e-9)
+    place(SF['voice'], np.stack([y, y], 1) * g * 0.13, t, pan)
+
+
+if CHAR == 'kitten':
+    peep = mew
+
+
 def crunch(t, g=1.0, pan=0.0, seed=0, dur=0.15):
     r = np.random.default_rng(seed); n = int(dur * SR); t_ = np.arange(n) / SR
     y = np.zeros(n)
@@ -517,8 +539,9 @@ def main():
     gr = np.minimum(gr, need)
     x = x * gr[:, None]
     print('LUFS %.1f  peak %.2f dBFS  max GR %.1f dB' % (lufs(x), 20 * np.log10(np.abs(x).max()), 20 * np.log10(gr.min())))
-    sf.write('mix.wav', x, SR, subtype='PCM_24')
-    for k, v in stems.items(): sf.write(f'stem_{k}.wav', v / max(1, np.abs(v).max() / .98), SR, subtype='PCM_24')
+    suf = '' if CHAR == 'chick' else '_' + CHAR
+    sf.write(f'mix{suf}.wav', x, SR, subtype='PCM_24')
+    for k, v in stems.items(): sf.write(f'stem_{k}{suf}.wav', v / max(1, np.abs(v).max() / .98), SR, subtype='PCM_24')
     win = int(0.5 * SR)
     print('level per 0.5s:', ' '.join('%d' % (20 * np.log10(np.sqrt((x[i:i + win] ** 2).mean()) + 1e-6)) for i in range(0, len(x) - win, win)))
     for k, v in stems.items():

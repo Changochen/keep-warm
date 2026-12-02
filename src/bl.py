@@ -2,6 +2,7 @@
 import bpy, math, numpy as np, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BUILD = os.environ.get('KW_BUILD', os.path.join(ROOT, 'build'))   # character + shot .blend files
 
 
 def gpu():
